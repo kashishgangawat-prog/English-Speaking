@@ -1,0 +1,502 @@
+/*
+ * Design notes — the audience is elderly Hindi speakers on cheap Android
+ * phones, often with presbyopia and unsteady hands. So:
+ *   - base text is 19px and scales up to 1.5x from inside the app
+ *   - every tappable thing is at least 56px tall with clear separation
+ *   - contrast stays well above 4.5:1; nothing relies on colour alone
+ *   - no animations that move content, no timers, no dismissable toasts
+ */
+
+:root {
+  --font-scale: 1;
+
+  --bg: #FBF5EC;
+  --surface: #FFFFFF;
+  --surface-2: #F4EBDD;
+  --ink: #1C1917;
+  --ink-soft: #57534E;
+  --line: #DDD1BE;
+
+  --brand: #A8480A;
+  --brand-dark: #7C3406;
+  --brand-tint: #FBEADA;
+
+  --good: #1B6E3A;
+  --good-tint: #E3F3E8;
+  --bad: #B02015;
+  --bad-tint: #FBE7E5;
+
+  --radius: 16px;
+  --shadow: 0 1px 2px rgba(28, 25, 23, .08), 0 4px 12px rgba(28, 25, 23, .06);
+
+  --font-hi: "Noto Sans Devanagari", "Nirmala UI", "Mangal", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  font-size: calc(19px * var(--font-scale));
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-hi);
+  line-height: 1.65;
+  /* room for the fixed header and bottom nav */
+  padding-top: 4.2rem;
+  padding-bottom: 5.6rem;
+}
+
+h1, h2, h3 { line-height: 1.35; margin: 0; }
+p { margin: 0 0 .5rem; }
+
+a { color: var(--brand-dark); }
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+}
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+  z-index: 20;
+  background: var(--surface);
+  padding: .75rem 1rem;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* ------------------------------------------------------------ app chrome */
+
+.app-header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 10;
+  background: var(--brand);
+  color: #FFF;
+  padding: .55rem 1rem;
+  padding-top: calc(.55rem + env(safe-area-inset-top, 0px));
+  box-shadow: 0 2px 8px rgba(28, 25, 23, .18);
+}
+.app-header h1 { display: flex; align-items: baseline; gap: .5rem; flex-wrap: wrap; }
+.app-title { font-size: 1.25rem; font-weight: 700; }
+.app-subtitle { font-size: .8rem; opacity: .85; font-weight: 400; }
+
+.app-main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem;
+  outline: none;
+}
+
+.app-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  z-index: 10;
+  display: flex;
+  background: var(--surface);
+  border-top: 2px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.nav-item {
+  flex: 1;
+  min-height: 4.2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .1rem;
+  text-decoration: none;
+  color: var(--ink-soft);
+  font-size: .85rem;
+  font-weight: 600;
+  border-top: 4px solid transparent;
+}
+.nav-item.is-active {
+  color: var(--brand-dark);
+  background: var(--brand-tint);
+  border-top-color: var(--brand);
+}
+.nav-icon { font-size: 1.5rem; line-height: 1; }
+
+/* ---------------------------------------------------------------- blocks */
+
+.hero {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  box-shadow: var(--shadow);
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+.hero h2 { font-size: 1.35rem; margin-bottom: .35rem; }
+.hero-line { color: var(--ink-soft); font-size: .95rem; }
+.streak-line { color: var(--brand-dark); font-weight: 700; }
+
+.section-heading {
+  font-size: 1.05rem;
+  color: var(--ink-soft);
+  margin: 1.75rem 0 .75rem .25rem;
+}
+/* The hero and warning banners already carry their own bottom gap. */
+.hero + .section-heading,
+.warn + .section-heading { margin-top: 0; }
+
+.back-link {
+  display: inline-block;
+  min-height: 3rem;
+  line-height: 3rem;
+  font-weight: 700;
+  text-decoration: none;
+  margin-bottom: .5rem;
+}
+
+.warn {
+  background: var(--bad-tint);
+  border: 2px solid var(--bad);
+  color: var(--bad);
+  border-radius: var(--radius);
+  padding: .85rem 1rem;
+  font-size: .9rem;
+  margin-bottom: 1.25rem;
+}
+
+/* --------------------------------------------------------------- buttons */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  min-height: 3.4rem;
+  padding: .6rem 1.2rem;
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-big { width: 100%; font-size: 1.1rem; min-height: 3.9rem; margin-top: .6rem; }
+
+.btn-primary { background: var(--brand); color: #FFF; }
+.btn-primary:active { background: var(--brand-dark); }
+
+.btn-ghost {
+  background: var(--surface);
+  color: var(--brand-dark);
+  border-color: var(--brand);
+}
+
+.btn-listen {
+  background: var(--brand-tint);
+  color: var(--brand-dark);
+  border-color: var(--brand);
+  font-size: .95rem;
+}
+.btn-slow { background: var(--surface-2); }
+
+.btn-danger {
+  background: var(--surface);
+  color: var(--bad);
+  border-color: var(--bad);
+  width: 100%;
+  margin-top: 1rem;
+}
+
+:focus-visible {
+  outline: 3px solid var(--brand-dark);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------- progress bar */
+
+.bar {
+  display: block;
+  height: .7rem;
+  background: var(--surface-2);
+  border-radius: 99px;
+  overflow: hidden;
+  margin: .5rem 0 .35rem;
+}
+.bar > span {
+  display: block;
+  height: 100%;
+  background: var(--good);
+  border-radius: 99px;
+}
+
+/* --------------------------------------------------------------- lessons */
+
+.lesson-list { display: grid; gap: 1rem; }
+
+.lesson-card {
+  display: flex;
+  gap: .9rem;
+  align-items: flex-start;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem;
+  text-decoration: none;
+  color: inherit;
+  box-shadow: var(--shadow);
+}
+.lesson-card:active { border-color: var(--brand); }
+
+.lesson-icon { font-size: 2rem; line-height: 1.2; }
+.lesson-icon.big { font-size: 2.6rem; display: block; }
+
+.lesson-body { display: block; flex: 1; min-width: 0; }
+.lesson-title { display: block; font-size: 1.15rem; font-weight: 700; }
+.lesson-subtitle { display: block; font-size: .85rem; color: var(--ink-soft); }
+.lesson-blurb { display: block; font-size: .9rem; color: var(--ink-soft); margin-top: .3rem; }
+.lesson-count { display: block; font-size: .85rem; color: var(--ink-soft); }
+
+.lesson-head {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  box-shadow: var(--shadow);
+  margin-bottom: 1.25rem;
+  text-align: center;
+}
+.lesson-head h2 { font-size: 1.35rem; margin-top: .35rem; }
+.lesson-foot { margin-top: 1.5rem; }
+
+/* --------------------------------------------------------------- phrases */
+
+.phrase-list { display: grid; gap: 1rem; }
+
+.phrase {
+  position: relative;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-left: 8px solid var(--brand);
+  border-radius: var(--radius);
+  padding: 1rem 1rem .85rem;
+  box-shadow: var(--shadow);
+}
+.phrase.is-learnt { border-left-color: var(--good); }
+
+.phrase-tick {
+  position: absolute;
+  top: .75rem;
+  right: .9rem;
+  color: var(--good);
+  font-weight: 700;
+  font-size: 1.3rem;
+}
+
+.phrase-en {
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.4;
+  margin-bottom: .4rem;
+  padding-right: 1.5rem;
+}
+.phrase-say { font-size: 1.05rem; color: var(--brand-dark); margin-bottom: .2rem; }
+.phrase-hi { font-size: 1.05rem; }
+.phrase-note {
+  background: var(--surface-2);
+  border-radius: 12px;
+  padding: .55rem .75rem;
+  font-size: .9rem;
+  color: var(--ink-soft);
+  margin-top: .6rem;
+}
+.label { color: var(--ink-soft); font-size: .85rem; font-weight: 600; }
+
+.phrase-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  margin-top: .85rem;
+}
+.phrase-actions .btn { flex: 1 1 8rem; }
+
+/* -------------------------------------------------------------- practice */
+
+.practice-picks { display: grid; gap: .75rem; }
+
+.practice-pick {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  width: 100%;
+  min-height: 3.6rem;
+  padding: .75rem 1rem;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+.practice-pick-count {
+  margin-left: auto;
+  color: var(--ink-soft);
+  font-size: .9rem;
+  font-weight: 700;
+}
+
+/* ------------------------------------------------------------------ quiz */
+
+.quiz-top {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: .75rem;
+  margin-bottom: 1.25rem;
+}
+.quiz-top .bar { margin: 0; }
+.quiz-quit {
+  width: 3rem;
+  height: 3rem;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  font-size: 1.1rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.quiz-position { font-size: .9rem; font-weight: 700; color: var(--ink-soft); }
+
+.q-instruction {
+  font-size: 1rem;
+  color: var(--ink-soft);
+  text-align: center;
+}
+.q-text {
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.4rem 1rem;
+  margin: 0 0 1.25rem;
+  font-size: 1.45rem;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.45;
+}
+.q-listen {
+  display: grid;
+  gap: .6rem;
+  margin-bottom: 1.25rem;
+}
+
+.options { display: grid; gap: .75rem; }
+.option {
+  width: 100%;
+  min-height: 4rem;
+  padding: .85rem 1rem;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 600;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+.option:active { border-color: var(--brand); }
+.option:disabled { cursor: default; opacity: 1; }
+
+/* Correct/wrong is carried by a symbol as well as colour. */
+.option.is-correct {
+  background: var(--good-tint);
+  border-color: var(--good);
+  color: var(--good);
+}
+.option.is-correct::after { content: " ✓"; font-weight: 700; }
+.option.is-wrong {
+  background: var(--bad-tint);
+  border-color: var(--bad);
+  color: var(--bad);
+}
+.option.is-wrong::after { content: " ✗"; font-weight: 700; }
+
+.feedback {
+  margin-top: 1.25rem;
+  padding: 1rem;
+  border-radius: var(--radius);
+  border: 2px solid;
+}
+.feedback.good { background: var(--good-tint); border-color: var(--good); }
+.feedback.bad { background: var(--bad-tint); border-color: var(--bad); }
+.feedback-head { font-weight: 700; font-size: 1.1rem; }
+.feedback.good .feedback-head { color: var(--good); }
+.feedback.bad .feedback-head { color: var(--bad); }
+.feedback-en { font-size: 1.25rem; font-weight: 700; }
+.feedback-say { color: var(--brand-dark); }
+.feedback-hi { margin-bottom: 0; }
+
+/* --------------------------------------------------------------- results */
+
+.results {
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 2rem 1.25rem;
+  text-align: center;
+}
+.results-emoji { font-size: 3.5rem; line-height: 1; margin-bottom: .5rem; }
+.results h2 { font-size: 2rem; }
+.results-message { color: var(--ink-soft); }
+
+/* -------------------------------------------------------------- progress */
+
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: .5rem;
+  margin: 1rem 0;
+}
+.stat {
+  background: var(--surface-2);
+  border-radius: 12px;
+  padding: .75rem .25rem;
+}
+.stat-value { display: block; font-size: 1.7rem; font-weight: 700; color: var(--brand-dark); }
+.stat-label { display: block; font-size: .8rem; color: var(--ink-soft); }
+
+.progress-list { display: grid; gap: .75rem; }
+.progress-row {
+  display: block;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  padding: .85rem 1rem;
+  text-decoration: none;
+  color: inherit;
+}
+.progress-row-title { display: block; font-weight: 600; }
+.progress-row-count { display: block; font-size: .85rem; color: var(--ink-soft); }
+
+.settings-block {
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem;
+}
+.setting-label { font-weight: 700; margin-bottom: .5rem; }
+.font-controls { display: flex; gap: .6rem; }
+.font-controls .btn { flex: 1; }
+.setting-note {
+  font-size: .85rem;
+  color: var(--ink-soft);
+  margin-top: .85rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; }
+}
