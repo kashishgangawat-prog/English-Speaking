@@ -10,7 +10,9 @@
 const { chromium } = require('playwright');
 const path = require('path');
 
-const url = 'file://' + path.resolve(__dirname, '..', 'index.html');
+/* TARGET lets the same suite run against the bundled single-file build:
+   TARGET=dist/easy-english.html node tests/smoke.js */
+const url = 'file://' + path.resolve(__dirname, '..', process.env.TARGET || 'index.html');
 const fails = [];
 function check(name, cond) {
   console.log((cond ? 'PASS  ' : 'FAIL  ') + name);

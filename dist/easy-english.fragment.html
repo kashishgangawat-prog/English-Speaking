@@ -1,0 +1,1667 @@
+<title>आसान अंग्रेज़ी — Easy English</title>
+<style>
+/*
+ * Design notes — the audience is elderly Hindi speakers on cheap Android
+ * phones, often with presbyopia and unsteady hands. So:
+ *   - base text is 19px and scales up to 1.5x from inside the app
+ *   - every tappable thing is at least 56px tall with clear separation
+ *   - contrast stays well above 4.5:1; nothing relies on colour alone
+ *   - no animations that move content, no timers, no dismissable toasts
+ */
+
+:root {
+  --font-scale: 1;
+
+  --bg: #FBF5EC;
+  --surface: #FFFFFF;
+  --surface-2: #F4EBDD;
+  --ink: #1C1917;
+  --ink-soft: #57534E;
+  --line: #DDD1BE;
+
+  --brand: #A8480A;
+  --brand-dark: #7C3406;
+  --brand-tint: #FBEADA;
+
+  --good: #1B6E3A;
+  --good-tint: #E3F3E8;
+  --bad: #B02015;
+  --bad-tint: #FBE7E5;
+
+  --radius: 16px;
+  --shadow: 0 1px 2px rgba(28, 25, 23, .08), 0 4px 12px rgba(28, 25, 23, .06);
+
+  --font-hi: "Noto Sans Devanagari", "Nirmala UI", "Mangal", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  font-size: calc(19px * var(--font-scale));
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-hi);
+  line-height: 1.65;
+  /* room for the fixed header and bottom nav */
+  padding-top: 4.2rem;
+  padding-bottom: 5.6rem;
+}
+
+h1, h2, h3 { line-height: 1.35; margin: 0; }
+p { margin: 0 0 .5rem; }
+
+a { color: var(--brand-dark); }
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+}
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+  z-index: 20;
+  background: var(--surface);
+  padding: .75rem 1rem;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* ------------------------------------------------------------ app chrome */
+
+.app-header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 10;
+  background: var(--brand);
+  color: #FFF;
+  padding: .55rem 1rem;
+  padding-top: calc(.55rem + env(safe-area-inset-top, 0px));
+  box-shadow: 0 2px 8px rgba(28, 25, 23, .18);
+}
+.app-header h1 { display: flex; align-items: baseline; gap: .5rem; flex-wrap: wrap; }
+.app-title { font-size: 1.25rem; font-weight: 700; }
+.app-subtitle { font-size: .8rem; opacity: .85; font-weight: 400; }
+
+.app-main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem;
+  outline: none;
+}
+
+.app-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  z-index: 10;
+  display: flex;
+  background: var(--surface);
+  border-top: 2px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.nav-item {
+  flex: 1;
+  min-height: 4.2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .1rem;
+  text-decoration: none;
+  color: var(--ink-soft);
+  font-size: .85rem;
+  font-weight: 600;
+  border-top: 4px solid transparent;
+}
+.nav-item.is-active {
+  color: var(--brand-dark);
+  background: var(--brand-tint);
+  border-top-color: var(--brand);
+}
+.nav-icon { font-size: 1.5rem; line-height: 1; }
+
+/* ---------------------------------------------------------------- blocks */
+
+.hero {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  box-shadow: var(--shadow);
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+.hero h2 { font-size: 1.35rem; margin-bottom: .35rem; }
+.hero-line { color: var(--ink-soft); font-size: .95rem; }
+.streak-line { color: var(--brand-dark); font-weight: 700; }
+
+.section-heading {
+  font-size: 1.05rem;
+  color: var(--ink-soft);
+  margin: 1.75rem 0 .75rem .25rem;
+}
+/* The hero and warning banners already carry their own bottom gap. */
+.hero + .section-heading,
+.warn + .section-heading { margin-top: 0; }
+
+.back-link {
+  display: inline-block;
+  min-height: 3rem;
+  line-height: 3rem;
+  font-weight: 700;
+  text-decoration: none;
+  margin-bottom: .5rem;
+}
+
+.warn {
+  background: var(--bad-tint);
+  border: 2px solid var(--bad);
+  color: var(--bad);
+  border-radius: var(--radius);
+  padding: .85rem 1rem;
+  font-size: .9rem;
+  margin-bottom: 1.25rem;
+}
+
+/* --------------------------------------------------------------- buttons */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  min-height: 3.4rem;
+  padding: .6rem 1.2rem;
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-big { width: 100%; font-size: 1.1rem; min-height: 3.9rem; margin-top: .6rem; }
+
+.btn-primary { background: var(--brand); color: #FFF; }
+.btn-primary:active { background: var(--brand-dark); }
+
+.btn-ghost {
+  background: var(--surface);
+  color: var(--brand-dark);
+  border-color: var(--brand);
+}
+
+.btn-listen {
+  background: var(--brand-tint);
+  color: var(--brand-dark);
+  border-color: var(--brand);
+  font-size: .95rem;
+}
+.btn-slow { background: var(--surface-2); }
+
+.btn-danger {
+  background: var(--surface);
+  color: var(--bad);
+  border-color: var(--bad);
+  width: 100%;
+  margin-top: 1rem;
+}
+
+:focus-visible {
+  outline: 3px solid var(--brand-dark);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------- progress bar */
+
+.bar {
+  display: block;
+  height: .7rem;
+  background: var(--surface-2);
+  border-radius: 99px;
+  overflow: hidden;
+  margin: .5rem 0 .35rem;
+}
+.bar > span {
+  display: block;
+  height: 100%;
+  background: var(--good);
+  border-radius: 99px;
+}
+
+/* --------------------------------------------------------------- lessons */
+
+.lesson-list { display: grid; gap: 1rem; }
+
+.lesson-card {
+  display: flex;
+  gap: .9rem;
+  align-items: flex-start;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem;
+  text-decoration: none;
+  color: inherit;
+  box-shadow: var(--shadow);
+}
+.lesson-card:active { border-color: var(--brand); }
+
+.lesson-icon { font-size: 2rem; line-height: 1.2; }
+.lesson-icon.big { font-size: 2.6rem; display: block; }
+
+.lesson-body { display: block; flex: 1; min-width: 0; }
+.lesson-title { display: block; font-size: 1.15rem; font-weight: 700; }
+.lesson-subtitle { display: block; font-size: .85rem; color: var(--ink-soft); }
+.lesson-blurb { display: block; font-size: .9rem; color: var(--ink-soft); margin-top: .3rem; }
+.lesson-count { display: block; font-size: .85rem; color: var(--ink-soft); }
+
+.lesson-head {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  box-shadow: var(--shadow);
+  margin-bottom: 1.25rem;
+  text-align: center;
+}
+.lesson-head h2 { font-size: 1.35rem; margin-top: .35rem; }
+.lesson-foot { margin-top: 1.5rem; }
+
+/* --------------------------------------------------------------- phrases */
+
+.phrase-list { display: grid; gap: 1rem; }
+
+.phrase {
+  position: relative;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-left: 8px solid var(--brand);
+  border-radius: var(--radius);
+  padding: 1rem 1rem .85rem;
+  box-shadow: var(--shadow);
+}
+.phrase.is-learnt { border-left-color: var(--good); }
+
+.phrase-tick {
+  position: absolute;
+  top: .75rem;
+  right: .9rem;
+  color: var(--good);
+  font-weight: 700;
+  font-size: 1.3rem;
+}
+
+.phrase-en {
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.4;
+  margin-bottom: .4rem;
+  padding-right: 1.5rem;
+}
+.phrase-say { font-size: 1.05rem; color: var(--brand-dark); margin-bottom: .2rem; }
+.phrase-hi { font-size: 1.05rem; }
+.phrase-note {
+  background: var(--surface-2);
+  border-radius: 12px;
+  padding: .55rem .75rem;
+  font-size: .9rem;
+  color: var(--ink-soft);
+  margin-top: .6rem;
+}
+.label { color: var(--ink-soft); font-size: .85rem; font-weight: 600; }
+
+.phrase-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  margin-top: .85rem;
+}
+.phrase-actions .btn { flex: 1 1 8rem; }
+
+/* -------------------------------------------------------------- practice */
+
+.practice-picks { display: grid; gap: .75rem; }
+
+.practice-pick {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  width: 100%;
+  min-height: 3.6rem;
+  padding: .75rem 1rem;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+.practice-pick-count {
+  margin-left: auto;
+  color: var(--ink-soft);
+  font-size: .9rem;
+  font-weight: 700;
+}
+
+/* ------------------------------------------------------------------ quiz */
+
+.quiz-top {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: .75rem;
+  margin-bottom: 1.25rem;
+}
+.quiz-top .bar { margin: 0; }
+.quiz-quit {
+  width: 3rem;
+  height: 3rem;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  font-size: 1.1rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.quiz-position { font-size: .9rem; font-weight: 700; color: var(--ink-soft); }
+
+.q-instruction {
+  font-size: 1rem;
+  color: var(--ink-soft);
+  text-align: center;
+}
+.q-text {
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.4rem 1rem;
+  margin: 0 0 1.25rem;
+  font-size: 1.45rem;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.45;
+}
+.q-listen {
+  display: grid;
+  gap: .6rem;
+  margin-bottom: 1.25rem;
+}
+
+.options { display: grid; gap: .75rem; }
+.option {
+  width: 100%;
+  min-height: 4rem;
+  padding: .85rem 1rem;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 600;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+.option:active { border-color: var(--brand); }
+.option:disabled { cursor: default; opacity: 1; }
+
+/* Correct/wrong is carried by a symbol as well as colour. */
+.option.is-correct {
+  background: var(--good-tint);
+  border-color: var(--good);
+  color: var(--good);
+}
+.option.is-correct::after { content: " ✓"; font-weight: 700; }
+.option.is-wrong {
+  background: var(--bad-tint);
+  border-color: var(--bad);
+  color: var(--bad);
+}
+.option.is-wrong::after { content: " ✗"; font-weight: 700; }
+
+.feedback {
+  margin-top: 1.25rem;
+  padding: 1rem;
+  border-radius: var(--radius);
+  border: 2px solid;
+}
+.feedback.good { background: var(--good-tint); border-color: var(--good); }
+.feedback.bad { background: var(--bad-tint); border-color: var(--bad); }
+.feedback-head { font-weight: 700; font-size: 1.1rem; }
+.feedback.good .feedback-head { color: var(--good); }
+.feedback.bad .feedback-head { color: var(--bad); }
+.feedback-en { font-size: 1.25rem; font-weight: 700; }
+.feedback-say { color: var(--brand-dark); }
+.feedback-hi { margin-bottom: 0; }
+
+/* --------------------------------------------------------------- results */
+
+.results {
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 2rem 1.25rem;
+  text-align: center;
+}
+.results-emoji { font-size: 3.5rem; line-height: 1; margin-bottom: .5rem; }
+.results h2 { font-size: 2rem; }
+.results-message { color: var(--ink-soft); }
+
+/* -------------------------------------------------------------- progress */
+
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: .5rem;
+  margin: 1rem 0;
+}
+.stat {
+  background: var(--surface-2);
+  border-radius: 12px;
+  padding: .75rem .25rem;
+}
+.stat-value { display: block; font-size: 1.7rem; font-weight: 700; color: var(--brand-dark); }
+.stat-label { display: block; font-size: .8rem; color: var(--ink-soft); }
+
+.progress-list { display: grid; gap: .75rem; }
+.progress-row {
+  display: block;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  padding: .85rem 1rem;
+  text-decoration: none;
+  color: inherit;
+}
+.progress-row-title { display: block; font-weight: 600; }
+.progress-row-count { display: block; font-size: .85rem; color: var(--ink-soft); }
+
+.settings-block {
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem;
+}
+.setting-label { font-weight: 700; margin-bottom: .5rem; }
+.font-controls { display: flex; gap: .6rem; }
+.font-controls .btn { flex: 1; }
+.setting-note {
+  font-size: .85rem;
+  color: var(--ink-soft);
+  margin-top: .85rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; }
+}
+</style>
+<a class="skip-link" href="#view">सीधे पाठ पर जाएँ</a>
+
+  <header class="app-header">
+    <h1>
+      <span class="app-title">आसान अंग्रेज़ी</span>
+      <span class="app-subtitle">Easy English</span>
+    </h1>
+  </header>
+
+  <main id="view" class="app-main" tabindex="-1">
+    <!-- Views are rendered here by assets/js/app.js -->
+  </main>
+
+  <nav class="app-nav" aria-label="मुख्य मेन्यू">
+    <a class="nav-item" href="#/learn">
+      <span class="nav-icon" aria-hidden="true">📖</span>
+      <span class="nav-label">सीखें</span>
+    </a>
+    <a class="nav-item" href="#/practice">
+      <span class="nav-icon" aria-hidden="true">✍️</span>
+      <span class="nav-label">अभ्यास</span>
+    </a>
+    <a class="nav-item" href="#/progress">
+      <span class="nav-icon" aria-hidden="true">📊</span>
+      <span class="nav-label">प्रगति</span>
+    </a>
+  </nav>
+
+  <noscript>
+    <p class="warn">यह ऐप चलाने के लिए ब्राउज़र में JavaScript चालू होना ज़रूरी है।</p>
+  </noscript>
+
+<script>
+/*
+ * Lesson content.
+ *
+ * Every phrase carries three things, because the learner reads Hindi far more
+ * comfortably than English:
+ *   en    - the English sentence to learn
+ *   hi    - what it means, in Hindi
+ *   say   - how to pronounce it, written in Devanagari
+ *   note  - optional usage tip, in Hindi
+ */
+
+var LESSON_DATA = [
+  {
+    id: 'greetings',
+    icon: '🙏',
+    titleHi: 'नमस्ते और परिचय',
+    titleEn: 'Greetings & Introductions',
+    blurb: 'किसी से पहली बार मिलने पर क्या कहें।',
+    items: [
+      { en: 'Hello.', hi: 'नमस्ते।', say: 'हॅलो' },
+      { en: 'Good morning.', hi: 'सुप्रभात। (सुबह के समय)', say: 'गुड मॉर्निंग', note: 'दोपहर 12 बजे तक इस्तेमाल करें।' },
+      { en: 'Good evening.', hi: 'शुभ संध्या। (शाम के समय)', say: 'गुड ईवनिंग' },
+      { en: 'How are you?', hi: 'आप कैसे हैं?', say: 'हाउ आर यू?' },
+      { en: 'I am fine, thank you.', hi: 'मैं ठीक हूँ, धन्यवाद।', say: 'आइ ऍम फ़ाइन, थैंक यू' },
+      { en: 'What is your name?', hi: 'आपका नाम क्या है?', say: 'व्हॉट इज़ योर नेम?' },
+      { en: 'My name is Ram.', hi: 'मेरा नाम राम है।', say: 'माइ नेम इज़ राम', note: '"Ram" की जगह अपना नाम बोलें।' },
+      { en: 'Nice to meet you.', hi: 'आपसे मिलकर खुशी हुई।', say: 'नाइस टु मीट यू' },
+      { en: 'Please.', hi: 'कृपया।', say: 'प्लीज़' },
+      { en: 'Thank you very much.', hi: 'बहुत बहुत धन्यवाद।', say: 'थैंक यू वेरी मच' },
+      { en: 'Sorry.', hi: 'माफ़ कीजिए।', say: 'सॉरी' },
+      { en: 'See you later.', hi: 'फिर मिलेंगे।', say: 'सी यू लेटर' }
+    ]
+  },
+
+  {
+    id: 'family',
+    /* Single-codepoint emoji only — ZWJ sequences fall back to tofu boxes on
+       the older Android builds this audience tends to be using. */
+    icon: '👪',
+    titleHi: 'परिवार और घर',
+    titleEn: 'Family & Home',
+    blurb: 'अपने परिवार के बारे में बताना और मेहमानों का स्वागत करना।',
+    items: [
+      { en: 'This is my son.', hi: 'यह मेरा बेटा है।', say: 'दिस इज़ माइ सन' },
+      { en: 'This is my daughter.', hi: 'यह मेरी बेटी है।', say: 'दिस इज़ माइ डॉटर' },
+      { en: 'I have two grandchildren.', hi: 'मेरे दो पोते-पोतियाँ हैं।', say: 'आइ हैव टू ग्रैंड-चिल्ड्रन' },
+      { en: 'This is my wife.', hi: 'यह मेरी पत्नी हैं।', say: 'दिस इज़ माइ वाइफ़' },
+      { en: 'This is my husband.', hi: 'यह मेरे पति हैं।', say: 'दिस इज़ माइ हज़बंड' },
+      { en: 'We live in Jaipur.', hi: 'हम जयपुर में रहते हैं।', say: 'वी लिव इन जयपुर', note: 'अपने शहर का नाम बोलें।' },
+      { en: 'Please come inside.', hi: 'अंदर आइए।', say: 'प्लीज़ कम इनसाइड' },
+      { en: 'Please sit down.', hi: 'कृपया बैठिए।', say: 'प्लीज़ सिट डाउन' },
+      { en: 'Would you like some tea?', hi: 'क्या आप चाय लेंगे?', say: 'वुड यू लाइक सम टी?' },
+      { en: 'The food is ready.', hi: 'खाना तैयार है।', say: 'द फ़ूड इज़ रेडी' },
+      { en: 'My son lives abroad.', hi: 'मेरा बेटा विदेश में रहता है।', say: 'माइ सन लिव्ज़ अब्रॉड' }
+    ]
+  },
+
+  {
+    id: 'health',
+    icon: '🩺',
+    titleHi: 'डॉक्टर और दवाई',
+    titleEn: 'Doctor & Medicine',
+    blurb: 'अस्पताल में अपनी तकलीफ़ अंग्रेज़ी में बताना।',
+    items: [
+      { en: 'I am not feeling well.', hi: 'मेरी तबीयत ठीक नहीं है।', say: 'आइ ऍम नॉट फ़ीलिंग वेल' },
+      { en: 'I have a fever.', hi: 'मुझे बुख़ार है।', say: 'आइ हैव अ फ़ीवर' },
+      { en: 'I have a headache.', hi: 'मेरे सिर में दर्द है।', say: 'आइ हैव अ हेड-एक' },
+      { en: 'My knees hurt.', hi: 'मेरे घुटनों में दर्द है।', say: 'माइ नीज़ हर्ट' },
+      { en: 'I have diabetes.', hi: 'मुझे शुगर (मधुमेह) है।', say: 'आइ हैव डाइ-अ-बीटीज़', note: 'डॉक्टर "sugar" से ज़्यादा "diabetes" समझते हैं।' },
+      { en: 'I have high blood pressure.', hi: 'मुझे हाई बी.पी. है।', say: 'आइ हैव हाइ ब्लड प्रेशर' },
+      { en: 'I take this medicine every day.', hi: 'मैं यह दवा रोज़ लेता हूँ।', say: 'आइ टेक दिस मेडिसिन एवरी डे' },
+      { en: 'When should I take this medicine?', hi: 'यह दवा कब लेनी है?', say: 'व्हेन शुड आइ टेक दिस मेडिसिन?' },
+      { en: 'Before food or after food?', hi: 'खाने से पहले या खाने के बाद?', say: 'बिफ़ोर फ़ूड ऑर आफ़्टर फ़ूड?' },
+      { en: 'I want to see the doctor.', hi: 'मुझे डॉक्टर को दिखाना है।', say: 'आइ वॉन्ट टु सी द डॉक्टर' },
+      { en: 'Please call an ambulance.', hi: 'कृपया एम्बुलेंस बुलाइए।', say: 'प्लीज़ कॉल ऐन ऐम्ब्युलंस' },
+      { en: 'It is paining here.', hi: 'यहाँ दर्द हो रहा है।', say: 'इट इज़ पेनिंग हिअर', note: 'इशारा करके बोलें कि कहाँ दर्द है।' }
+    ]
+  },
+
+  {
+    id: 'phone',
+    icon: '📱',
+    titleHi: 'फ़ोन और वीडियो कॉल',
+    titleEn: 'Phone & Video Calls',
+    blurb: 'बच्चों और पोते-पोतियों से बात करने के वाक्य।',
+    items: [
+      { en: 'Hello, can you hear me?', hi: 'हलो, क्या आप मुझे सुन सकते हैं?', say: 'हॅलो, कैन यू हिअर मी?' },
+      { en: 'I cannot hear you.', hi: 'मुझे आपकी आवाज़ नहीं आ रही।', say: 'आइ कैनॉट हिअर यू' },
+      { en: 'The network is weak.', hi: 'नेटवर्क कमज़ोर है।', say: 'द नेटवर्क इज़ वीक' },
+      { en: 'Please speak slowly.', hi: 'कृपया धीरे बोलिए।', say: 'प्लीज़ स्पीक स्लोली', note: 'यह वाक्य सबसे ज़्यादा काम आता है।' },
+      { en: 'Please say it again.', hi: 'कृपया फिर से कहिए।', say: 'प्लीज़ से इट अगेन' },
+      { en: 'I will call you later.', hi: 'मैं आपको बाद में फ़ोन करूँगा।', say: 'आइ विल कॉल यू लेटर' },
+      { en: 'Turn on the camera.', hi: 'कैमरा चालू कीजिए।', say: 'टर्न ऑन द कैमरा' },
+      { en: 'I miss you.', hi: 'मुझे आपकी याद आती है।', say: 'आइ मिस यू' },
+      { en: 'Give my love to the children.', hi: 'बच्चों को मेरा प्यार देना।', say: 'गिव माइ लव टु द चिल्ड्रन' },
+      { en: 'Take care of yourself.', hi: 'अपना ख़याल रखना।', say: 'टेक केअर ऑफ़ योरसेल्फ़' }
+    ]
+  },
+
+  {
+    id: 'bank',
+    icon: '🏦',
+    titleHi: 'बैंक और पैसा',
+    titleEn: 'Bank & Money',
+    blurb: 'बैंक, पेंशन और पैसों से जुड़े ज़रूरी वाक्य।',
+    items: [
+      { en: 'I want to withdraw money.', hi: 'मुझे पैसे निकालने हैं।', say: 'आइ वॉन्ट टु विद-ड्रॉ मनी' },
+      { en: 'I want to deposit money.', hi: 'मुझे पैसे जमा करने हैं।', say: 'आइ वॉन्ट टु डिपॉज़िट मनी' },
+      { en: 'What is my account balance?', hi: 'मेरे खाते में कितने पैसे हैं?', say: 'व्हॉट इज़ माइ अकाउंट बैलंस?' },
+      { en: 'I forgot my PIN.', hi: 'मैं अपना पिन भूल गया हूँ।', say: 'आइ फ़र्गॉट माइ पिन' },
+      { en: 'Where do I sign?', hi: 'मुझे कहाँ हस्ताक्षर करने हैं?', say: 'व्हेअर डू आइ साइन?' },
+      { en: 'Please help me fill this form.', hi: 'कृपया यह फ़ॉर्म भरने में मदद कीजिए।', say: 'प्लीज़ हेल्प मी फ़िल दिस फ़ॉर्म' },
+      { en: 'My pension has not come.', hi: 'मेरी पेंशन नहीं आई है।', say: 'माइ पेंशन हैज़ नॉट कम' },
+      { en: 'I need a new passbook.', hi: 'मुझे नई पासबुक चाहिए।', say: 'आइ नीड अ न्यू पास-बुक' },
+      { en: 'Please give me a receipt.', hi: 'कृपया मुझे रसीद दीजिए।', say: 'प्लीज़ गिव मी अ रिसीट', note: '"receipt" में "p" नहीं बोला जाता।' }
+    ]
+  },
+
+  {
+    id: 'market',
+    icon: '🛒',
+    titleHi: 'बाज़ार और ख़रीदारी',
+    titleEn: 'Market & Shopping',
+    blurb: 'दुकान पर मोल-भाव और ख़रीदारी।',
+    items: [
+      { en: 'How much is this?', hi: 'यह कितने का है?', say: 'हाउ मच इज़ दिस?' },
+      { en: 'It is too expensive.', hi: 'यह बहुत महँगा है।', say: 'इट इज़ टू एक्सपेंसिव' },
+      { en: 'Please give me one kilo.', hi: 'मुझे एक किलो दीजिए।', say: 'प्लीज़ गिव मी वन किलो' },
+      { en: 'Do you have change?', hi: 'क्या आपके पास छुट्टे हैं?', say: 'डू यू हैव चेंज?' },
+      { en: 'I will pay by UPI.', hi: 'मैं यू.पी.आई. से पैसे दूँगा।', say: 'आइ विल पे बाइ यू-पी-आइ' },
+      { en: 'Please give me a bag.', hi: 'कृपया एक थैला दीजिए।', say: 'प्लीज़ गिव मी अ बैग' },
+      { en: 'This is not fresh.', hi: 'यह ताज़ा नहीं है।', say: 'दिस इज़ नॉट फ़्रेश' },
+      { en: 'Keep the change.', hi: 'छुट्टे रख लीजिए।', say: 'कीप द चेंज' },
+      { en: 'I am just looking.', hi: 'मैं बस देख रहा हूँ।', say: 'आइ ऍम जस्ट लुकिंग' }
+    ]
+  },
+
+  {
+    id: 'travel',
+    icon: '🚉',
+    titleHi: 'सफ़र और बाहर जाना',
+    titleEn: 'Travel & Going Out',
+    blurb: 'ऑटो, ट्रेन, स्टेशन और रास्ता पूछना।',
+    items: [
+      { en: 'Where is the toilet?', hi: 'शौचालय कहाँ है?', say: 'व्हेअर इज़ द टॉयलेट?' },
+      { en: 'How do I go to the station?', hi: 'स्टेशन कैसे जाऊँ?', say: 'हाउ डू आइ गो टु द स्टेशन?' },
+      { en: 'Please stop here.', hi: 'कृपया यहाँ रोकिए।', say: 'प्लीज़ स्टॉप हिअर' },
+      { en: 'Is this seat free?', hi: 'क्या यह सीट खाली है?', say: 'इज़ दिस सीट फ़्री?' },
+      { en: 'I am going to Delhi.', hi: 'मैं दिल्ली जा रहा हूँ।', say: 'आइ ऍम गोइंग टु देल्ही' },
+      { en: 'What time is the train?', hi: 'ट्रेन कितने बजे है?', say: 'व्हॉट टाइम इज़ द ट्रेन?' },
+      { en: 'Please help me with my bag.', hi: 'कृपया मेरा बैग उठाने में मदद कीजिए।', say: 'प्लीज़ हेल्प मी विद माइ बैग' },
+      { en: 'I have lost my way.', hi: 'मैं रास्ता भटक गया हूँ।', say: 'आइ हैव लॉस्ट माइ वे' },
+      { en: 'Is it far from here?', hi: 'क्या यह यहाँ से दूर है?', say: 'इज़ इट फ़ार फ़्रॉम हिअर?' }
+    ]
+  },
+
+  {
+    id: 'time',
+    icon: '🕰️',
+    titleHi: 'समय, दिन और तारीख़',
+    titleEn: 'Time, Days & Dates',
+    blurb: 'समय बताना और मिलने का वक़्त तय करना।',
+    items: [
+      { en: 'What time is it?', hi: 'कितने बजे हैं?', say: 'व्हॉट टाइम इज़ इट?' },
+      { en: 'It is nine o’clock.', hi: 'नौ बजे हैं।', say: 'इट इज़ नाइन ओ-क्लॉक' },
+      { en: 'Today, tomorrow, yesterday.', hi: 'आज, आने वाला कल, बीता हुआ कल।', say: 'टुडे, टुमॉरो, यॅस्टरडे', note: 'हिंदी में "कल" दो बार आता है, अंग्रेज़ी में दो अलग शब्द हैं।' },
+      { en: 'Monday, Tuesday, Wednesday.', hi: 'सोमवार, मंगलवार, बुधवार।', say: 'मंडे, ट्यूज़-डे, वॅन्ज़-डे' },
+      { en: 'In the morning.', hi: 'सुबह के समय।', say: 'इन द मॉर्निंग' },
+      { en: 'In the evening.', hi: 'शाम के समय।', say: 'इन द ईवनिंग' },
+      { en: 'Next week.', hi: 'अगले हफ़्ते।', say: 'नेक्स्ट वीक' },
+      { en: 'I will come at five.', hi: 'मैं पाँच बजे आऊँगा।', say: 'आइ विल कम ऍट फ़ाइव' },
+      { en: 'Please come on time.', hi: 'कृपया समय पर आइए।', say: 'प्लीज़ कम ऑन टाइम' }
+    ]
+  },
+
+  {
+    id: 'help',
+    icon: '🆘',
+    titleHi: 'मदद माँगना',
+    titleEn: 'Asking for Help',
+    blurb: 'जब कुछ समझ न आए तो क्या कहें।',
+    items: [
+      { en: 'Can you help me, please?', hi: 'क्या आप मेरी मदद कर सकते हैं?', say: 'कैन यू हेल्प मी, प्लीज़?' },
+      { en: 'I do not understand.', hi: 'मुझे समझ नहीं आया।', say: 'आइ डू नॉट अंडरस्टैंड' },
+      { en: 'I speak a little English.', hi: 'मैं थोड़ी अंग्रेज़ी बोलता हूँ।', say: 'आइ स्पीक अ लिटल इंग्लिश', note: 'यह बोलने पर लोग धीरे बोलने लगते हैं।' },
+      { en: 'Do you speak Hindi?', hi: 'क्या आप हिंदी बोलते हैं?', say: 'डू यू स्पीक हिंदी?' },
+      { en: 'Please write it down.', hi: 'कृपया इसे लिख दीजिए।', say: 'प्लीज़ राइट इट डाउन' },
+      { en: 'Excuse me.', hi: 'सुनिए / माफ़ कीजिए।', say: 'एक्स्क्यूज़ मी', note: 'किसी अजनबी से बात शुरू करने के लिए।' },
+      { en: 'No problem.', hi: 'कोई बात नहीं।', say: 'नो प्रॉब्लम' },
+      { en: 'Yes, no, maybe.', hi: 'हाँ, नहीं, शायद।', say: 'यॅस, नो, मेबी' },
+      { en: 'Just a minute, please.', hi: 'कृपया एक मिनट रुकिए।', say: 'जस्ट अ मिनिट, प्लीज़' }
+    ]
+  }
+];
+
+/*
+ * Flatten the lessons into a lookup of individual phrases. Item ids are
+ * derived from lesson id + position, so they stay stable across releases as
+ * long as we only append to a lesson rather than reorder it.
+ */
+var Lessons = (function () {
+  var byId = {};
+  var allItems = [];
+
+  LESSON_DATA.forEach(function (lesson) {
+    lesson.items.forEach(function (item, index) {
+      item.id = lesson.id + ':' + index;
+      item.lessonId = lesson.id;
+      allItems.push(item);
+    });
+    byId[lesson.id] = lesson;
+  });
+
+  return {
+    all: LESSON_DATA,
+    allItems: allItems,
+    get: function (id) { return byId[id] || null; },
+    itemCount: allItems.length
+  };
+})();
+</script>
+<script>
+/*
+ * Progress and settings, kept in localStorage.
+ *
+ * There is no backend and no account, so everything lives on the one device.
+ * If localStorage is unavailable (private browsing on some old phones), we
+ * fall back to an in-memory object so the app still works for the session.
+ */
+
+var Store = (function () {
+  var KEY = 'angrezi-progress-v1';
+
+  var defaults = {
+    version: 1,
+    /* itemId -> { seen, correct, wrong, last } */
+    items: {},
+    /* 'YYYY-MM-DD' -> number of questions answered that day */
+    days: {},
+    streak: { count: 0, longest: 0, lastDay: null },
+    settings: { fontScale: 1, rate: 0.8 }
+  };
+
+  var memoryFallback = null;
+  var state = load();
+
+  function canUseLocalStorage() {
+    try {
+      window.localStorage.setItem('__t', '1');
+      window.localStorage.removeItem('__t');
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  var persistent = canUseLocalStorage();
+
+  function clone(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  function load() {
+    if (!canUseLocalStorage()) {
+      memoryFallback = memoryFallback || clone(defaults);
+      return memoryFallback;
+    }
+    try {
+      var raw = window.localStorage.getItem(KEY);
+      if (!raw) return clone(defaults);
+      var parsed = JSON.parse(raw);
+      /* Merge onto defaults so a stored object from an older build still has
+         every key the current code expects. */
+      var merged = clone(defaults);
+      Object.keys(merged).forEach(function (key) {
+        if (parsed[key] === undefined) return;
+        if (key === 'streak' || key === 'settings') {
+          Object.keys(merged[key]).forEach(function (sub) {
+            if (parsed[key][sub] !== undefined) merged[key][sub] = parsed[key][sub];
+          });
+        } else {
+          merged[key] = parsed[key];
+        }
+      });
+      return merged;
+    } catch (err) {
+      return clone(defaults);
+    }
+  }
+
+  function save() {
+    if (!persistent) {
+      memoryFallback = state;
+      return;
+    }
+    try {
+      window.localStorage.setItem(KEY, JSON.stringify(state));
+    } catch (err) {
+      /* Quota full or storage disabled mid-session: keep going in memory. */
+      persistent = false;
+      memoryFallback = state;
+    }
+  }
+
+  function today() {
+    var d = new Date();
+    return d.getFullYear() + '-' +
+      String(d.getMonth() + 1).padStart(2, '0') + '-' +
+      String(d.getDate()).padStart(2, '0');
+  }
+
+  function daysBetween(fromKey, toKey) {
+    var a = new Date(fromKey + 'T00:00:00');
+    var b = new Date(toKey + 'T00:00:00');
+    return Math.round((b - a) / 86400000);
+  }
+
+  function statsFor(itemId) {
+    return state.items[itemId] || { seen: 0, correct: 0, wrong: 0, last: null };
+  }
+
+  /* A phrase counts as "learnt" once it has been answered right twice and is
+     not currently in a wrong-answer streak. Deliberately forgiving. */
+  function isLearnt(itemId) {
+    var s = statsFor(itemId);
+    return s.correct >= 2 && s.correct > s.wrong;
+  }
+
+  return {
+    get settings() { return state.settings; },
+    get streak() { return state.streak; },
+
+    today: today,
+    statsFor: statsFor,
+    isLearnt: isLearnt,
+
+    isPersistent: function () { return persistent; },
+
+    recordView: function (itemId) {
+      var s = statsFor(itemId);
+      s.seen += 1;
+      s.last = Date.now();
+      state.items[itemId] = s;
+      save();
+    },
+
+    recordAnswer: function (itemId, wasCorrect) {
+      var s = statsFor(itemId);
+      s.seen += 1;
+      s.last = Date.now();
+      if (wasCorrect) s.correct += 1; else s.wrong += 1;
+      state.items[itemId] = s;
+
+      var key = today();
+      state.days[key] = (state.days[key] || 0) + 1;
+      save();
+    },
+
+    /* Called when a practice session finishes. Extends the streak if the last
+       practice was yesterday, restarts it if there was a gap. */
+    touchStreak: function () {
+      var key = today();
+      var streak = state.streak;
+      if (streak.lastDay === key) return streak;
+
+      if (streak.lastDay && daysBetween(streak.lastDay, key) === 1) {
+        streak.count += 1;
+      } else {
+        streak.count = 1;
+      }
+      streak.lastDay = key;
+      if (streak.count > streak.longest) streak.longest = streak.count;
+      save();
+      return streak;
+    },
+
+    /* The streak is stale if the user has not practised today or yesterday. */
+    currentStreak: function () {
+      var streak = state.streak;
+      if (!streak.lastDay) return 0;
+      var gap = daysBetween(streak.lastDay, today());
+      return gap <= 1 ? streak.count : 0;
+    },
+
+    answeredToday: function () {
+      return state.days[today()] || 0;
+    },
+
+    lessonProgress: function (lesson) {
+      var learnt = 0;
+      lesson.items.forEach(function (item) {
+        if (isLearnt(item.id)) learnt += 1;
+      });
+      return { learnt: learnt, total: lesson.items.length };
+    },
+
+    totalLearnt: function () {
+      return Lessons.allItems.filter(function (item) {
+        return isLearnt(item.id);
+      }).length;
+    },
+
+    updateSettings: function (patch) {
+      Object.keys(patch).forEach(function (key) {
+        state.settings[key] = patch[key];
+      });
+      save();
+    },
+
+    reset: function () {
+      state = clone(defaults);
+      save();
+    }
+  };
+})();
+</script>
+<script>
+/*
+ * Text-to-speech wrapper around the browser's built-in speechSynthesis.
+ *
+ * No audio files are shipped: every phrase is spoken by the device. We prefer
+ * an Indian English voice when one is installed, since that is the accent the
+ * learner will actually hear at the bank or the hospital.
+ */
+
+var Speech = (function () {
+  var synth = window.speechSynthesis || null;
+  var chosenVoice = null;
+  var voicesReady = false;
+  var readyCallbacks = [];
+
+  /* Ordered by how useful the accent is to an Indian learner. */
+  var LOCALE_PREFERENCE = ['en-IN', 'en-GB', 'en-AU', 'en-US'];
+
+  function announceReady() {
+    if (!voicesReady) return;
+    var pending = readyCallbacks;
+    readyCallbacks = [];
+    pending.forEach(function (fn) { fn(); });
+  }
+
+  function pickVoice() {
+    if (!synth || voicesReady) return;
+    var voices = synth.getVoices();
+    if (!voices.length) return;
+
+    for (var i = 0; i < LOCALE_PREFERENCE.length && !chosenVoice; i++) {
+      var wanted = LOCALE_PREFERENCE[i].toLowerCase();
+      chosenVoice = voices.filter(function (voice) {
+        return (voice.lang || '').toLowerCase().replace('_', '-') === wanted;
+      })[0] || null;
+    }
+
+    if (!chosenVoice) {
+      chosenVoice = voices.filter(function (voice) {
+        return (voice.lang || '').toLowerCase().indexOf('en') === 0;
+      })[0] || null;
+    }
+
+    voicesReady = !!chosenVoice;
+    announceReady();
+  }
+
+  if (synth) {
+    pickVoice();
+    /* Chrome loads voices asynchronously and fires this once they arrive. */
+    if (typeof synth.addEventListener === 'function') {
+      synth.addEventListener('voiceschanged', pickVoice);
+    } else {
+      synth.onvoiceschanged = pickVoice;
+    }
+  }
+
+  return {
+    isSupported: function () { return !!synth; },
+
+    /* Some budget Android builds expose speechSynthesis but ship no English
+       voice at all. Callers that depend on actually hearing something — the
+       listening questions — check this rather than isSupported(). */
+    hasVoice: function () {
+      if (!synth) return false;
+      if (!voicesReady) pickVoice();
+      return voicesReady;
+    },
+
+    /* Chrome populates the voice list asynchronously, so the first render can
+       happen before we know whether audio is available. Callers register here
+       to redraw once a voice turns up. Fires at most once. */
+    onVoiceReady: function (callback) {
+      if (!synth) return;
+      if (voicesReady) { callback(); return; }
+      readyCallbacks.push(callback);
+    },
+
+    /* rate: 'normal' uses the saved preference, 'slow' is deliberately
+       laboured so each word can be copied. */
+    say: function (text, speed) {
+      if (!synth || !text) return false;
+      try {
+        synth.cancel();
+        var utterance = new window.SpeechSynthesisUtterance(text);
+        if (chosenVoice) {
+          utterance.voice = chosenVoice;
+          utterance.lang = chosenVoice.lang;
+        } else {
+          utterance.lang = 'en-IN';
+        }
+        utterance.rate = speed === 'slow' ? 0.55 : (Store.settings.rate || 0.8);
+        utterance.pitch = 1;
+        synth.speak(utterance);
+        return true;
+      } catch (err) {
+        return false;
+      }
+    },
+
+    stop: function () {
+      if (synth) synth.cancel();
+    },
+
+    voiceName: function () {
+      if (!synth) return null;
+      if (!voicesReady) pickVoice();
+      return chosenVoice ? chosenVoice.name + ' (' + chosenVoice.lang + ')' : null;
+    }
+  };
+})();
+</script>
+<script>
+/*
+ * Question generation for practice sessions.
+ *
+ * Three question shapes, all multiple choice with four options. Nothing is
+ * timed and nothing is typed: reading Hindi and tapping a large button is the
+ * only interaction required.
+ *
+ *   meaning  - shows the Hindi, learner picks the English sentence
+ *   reverse  - shows the English, learner picks the Hindi meaning
+ *   listen   - plays the English aloud, learner picks what they heard
+ */
+
+var Quiz = (function () {
+
+  function shuffle(list) {
+    var out = list.slice();
+    for (var i = out.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = out[i];
+      out[i] = out[j];
+      out[j] = tmp;
+    }
+    return out;
+  }
+
+  /*
+   * Score every phrase by how badly it needs review, lowest first:
+   *   phrases answered wrong recently come first,
+   *   then phrases never seen,
+   *   then whatever was practised longest ago.
+   */
+  function priority(item) {
+    var s = Store.statsFor(item.id);
+    if (s.wrong > s.correct) return 0;
+    if (s.seen === 0) return 1;
+    if (Store.isLearnt(item.id)) return 3;
+    return 2;
+  }
+
+  function selectItems(pool, count) {
+    var ranked = shuffle(pool).sort(function (a, b) {
+      var diff = priority(a) - priority(b);
+      if (diff !== 0) return diff;
+      return (Store.statsFor(a.id).last || 0) - (Store.statsFor(b.id).last || 0);
+    });
+    return ranked.slice(0, Math.min(count, ranked.length));
+  }
+
+  /* Distractors are drawn from the same lesson first — same topic makes the
+     choice meaningful rather than obvious. */
+  function pickDistractors(answer, pool, howMany) {
+    var sameLesson = pool.filter(function (item) {
+      return item.lessonId === answer.lessonId && item.id !== answer.id;
+    });
+    var elsewhere = Lessons.allItems.filter(function (item) {
+      return item.lessonId !== answer.lessonId;
+    });
+
+    var picked = shuffle(sameLesson).slice(0, howMany);
+    if (picked.length < howMany) {
+      picked = picked.concat(shuffle(elsewhere).slice(0, howMany - picked.length));
+    }
+    return picked;
+  }
+
+  function buildQuestion(answer, pool, kind) {
+    var distractors = pickDistractors(answer, pool, 3);
+    var options = shuffle([answer].concat(distractors)).map(function (item) {
+      return {
+        id: item.id,
+        label: kind === 'reverse' ? item.hi : item.en,
+        correct: item.id === answer.id
+      };
+    });
+
+    var prompts = {
+      meaning: { hi: 'इसे अंग्रेज़ी में कैसे कहेंगे?', text: answer.hi },
+      reverse: { hi: 'इसका मतलब क्या है?', text: answer.en },
+      listen: { hi: 'सुनिए और चुनिए — आपने क्या सुना?', text: null }
+    };
+
+    return {
+      kind: kind,
+      item: answer,
+      prompt: prompts[kind],
+      options: options
+    };
+  }
+
+  /*
+   * Build a session.
+   *   pool  - the phrases to draw from (one lesson, or everything)
+   *   count - how many questions
+   */
+  function build(pool, count) {
+    var kinds = ['meaning', 'reverse'];
+    if (Speech.hasVoice()) kinds.push('listen');
+
+    /* A four-option question needs at least four phrases to choose between. */
+    if (pool.length < 4) return [];
+
+    return selectItems(pool, count).map(function (item, index) {
+      return buildQuestion(item, pool, kinds[index % kinds.length]);
+    });
+  }
+
+  return {
+    build: build,
+    forLesson: function (lesson, count) {
+      return build(lesson.items, count || Math.min(10, lesson.items.length));
+    },
+    daily: function (count) {
+      return build(Lessons.allItems, count || 10);
+    }
+  };
+})();
+</script>
+<script>
+/*
+ * Views and routing.
+ *
+ * Hash-based routing with no build step and no framework, so the whole thing
+ * can be opened straight from a file or served as static files.
+ */
+
+var App = (function () {
+  var root;
+  var session = null; /* the practice session in progress, if any */
+
+  /* ---------------------------------------------------------------- utils */
+
+  function esc(value) {
+    return String(value === undefined || value === null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function el(id) {
+    return document.getElementById(id);
+  }
+
+  function bar(done, total) {
+    var pct = total ? Math.round((done / total) * 100) : 0;
+    return '<div class="bar" role="img" aria-label="' + pct + ' प्रतिशत पूरा">' +
+      '<span style="width:' + pct + '%"></span></div>';
+  }
+
+  /* itemId is optional: when present, tapping "listen" counts as having met
+     the phrase, which moves it out of the "never seen" bucket in practice. */
+  function speakButtons(text, itemId) {
+    if (!Speech.hasVoice()) return '';
+    var ref = itemId ? ' data-item="' + esc(itemId) + '"' : '';
+    return '<div class="phrase-actions">' +
+      '<button class="btn btn-listen" data-action="speak" data-text="' + esc(text) + '"' + ref + '>' +
+        '<span aria-hidden="true">🔊</span> सुनें' +
+      '</button>' +
+      '<button class="btn btn-listen btn-slow" data-action="speak" data-text="' + esc(text) + '" data-speed="slow"' + ref + '>' +
+        '<span aria-hidden="true">🐢</span> धीरे सुनें' +
+      '</button>' +
+    '</div>';
+  }
+
+  /* ---------------------------------------------------------------- views */
+
+  function viewLearn() {
+    var learnt = Store.totalLearnt();
+    var streak = Store.currentStreak();
+
+    var cards = Lessons.all.map(function (lesson) {
+      var p = Store.lessonProgress(lesson);
+      return '<a class="lesson-card" href="#/lesson/' + esc(lesson.id) + '">' +
+        '<span class="lesson-icon" aria-hidden="true">' + lesson.icon + '</span>' +
+        '<span class="lesson-body">' +
+          '<span class="lesson-title">' + esc(lesson.titleHi) + '</span>' +
+          '<span class="lesson-subtitle">' + esc(lesson.titleEn) + '</span>' +
+          '<span class="lesson-blurb">' + esc(lesson.blurb) + '</span>' +
+          bar(p.learnt, p.total) +
+          '<span class="lesson-count">' + p.learnt + ' / ' + p.total + ' वाक्य याद हो गए</span>' +
+        '</span>' +
+      '</a>';
+    }).join('');
+
+    return '<section class="hero">' +
+        '<h2>आज क्या सीखेंगे?</h2>' +
+        '<p class="hero-line">' +
+          'अब तक <strong>' + learnt + '</strong> वाक्य याद हो चुके हैं' +
+          (streak > 0 ? ' &middot; <strong>' + streak + '</strong> दिन की लगातार पढ़ाई 🔥' : '') +
+        '</p>' +
+        '<button class="btn btn-primary btn-big" data-action="start" data-pool="daily">' +
+          'आज का अभ्यास शुरू करें' +
+        '</button>' +
+      '</section>' +
+      '<h3 class="section-heading">पाठ (Lessons)</h3>' +
+      '<div class="lesson-list">' + cards + '</div>';
+  }
+
+  function viewLesson(lessonId) {
+    var lesson = Lessons.get(lessonId);
+    if (!lesson) return viewNotFound();
+
+    var p = Store.lessonProgress(lesson);
+
+    var phrases = lesson.items.map(function (item) {
+      var learnt = Store.isLearnt(item.id);
+      return '<article class="phrase' + (learnt ? ' is-learnt' : '') + '">' +
+        (learnt ? '<span class="phrase-tick" title="याद हो गया" aria-label="याद हो गया">✓</span>' : '') +
+        '<p class="phrase-en" lang="en">' + esc(item.en) + '</p>' +
+        '<p class="phrase-say"><span class="label">बोलिए:</span> ' + esc(item.say) + '</p>' +
+        '<p class="phrase-hi"><span class="label">मतलब:</span> ' + esc(item.hi) + '</p>' +
+        (item.note ? '<p class="phrase-note">💡 ' + esc(item.note) + '</p>' : '') +
+        speakButtons(item.en, item.id) +
+      '</article>';
+    }).join('');
+
+    return '<a class="back-link" href="#/learn">&larr; सभी पाठ</a>' +
+      '<section class="lesson-head">' +
+        '<span class="lesson-icon big" aria-hidden="true">' + lesson.icon + '</span>' +
+        '<h2>' + esc(lesson.titleHi) + '</h2>' +
+        '<p class="lesson-subtitle">' + esc(lesson.titleEn) + '</p>' +
+        bar(p.learnt, p.total) +
+        '<p class="lesson-count">' + p.learnt + ' / ' + p.total + ' वाक्य याद हो गए</p>' +
+      '</section>' +
+      '<div class="phrase-list">' + phrases + '</div>' +
+      '<div class="lesson-foot">' +
+        '<button class="btn btn-primary btn-big" data-action="start" data-pool="' + esc(lesson.id) + '">' +
+          'इस पाठ का अभ्यास करें' +
+        '</button>' +
+      '</div>';
+  }
+
+  function viewPractice() {
+    var answered = Store.answeredToday();
+    var streak = Store.currentStreak();
+
+    var lessonButtons = Lessons.all.map(function (lesson) {
+      var p = Store.lessonProgress(lesson);
+      return '<button class="practice-pick" data-action="start" data-pool="' + esc(lesson.id) + '">' +
+        '<span aria-hidden="true">' + lesson.icon + '</span> ' + esc(lesson.titleHi) +
+        '<span class="practice-pick-count">' + p.learnt + '/' + p.total + '</span>' +
+      '</button>';
+    }).join('');
+
+    return '<section class="hero">' +
+        '<h2>रोज़ का अभ्यास</h2>' +
+        '<p class="hero-line">' +
+          (answered > 0
+            ? 'आज आपने <strong>' + answered + '</strong> सवाल किए हैं। बहुत बढ़िया!'
+            : 'रोज़ थोड़ा-थोड़ा अभ्यास कीजिए। दस सवाल, बस पाँच मिनट।') +
+        '</p>' +
+        (streak > 0 ? '<p class="streak-line">🔥 ' + streak + ' दिन से लगातार</p>' : '') +
+        '<button class="btn btn-primary btn-big" data-action="start" data-pool="daily">' +
+          'दस सवाल शुरू करें' +
+        '</button>' +
+      '</section>' +
+      '<h3 class="section-heading">किसी एक पाठ का अभ्यास</h3>' +
+      '<div class="practice-picks">' + lessonButtons + '</div>';
+  }
+
+  function viewProgress() {
+    var learnt = Store.totalLearnt();
+    var total = Lessons.itemCount;
+    var streak = Store.currentStreak();
+
+    var rows = Lessons.all.map(function (lesson) {
+      var p = Store.lessonProgress(lesson);
+      return '<a class="progress-row" href="#/lesson/' + esc(lesson.id) + '">' +
+        '<span class="progress-row-title">' +
+          '<span aria-hidden="true">' + lesson.icon + '</span> ' + esc(lesson.titleHi) +
+        '</span>' +
+        bar(p.learnt, p.total) +
+        '<span class="progress-row-count">' + p.learnt + ' / ' + p.total + '</span>' +
+      '</a>';
+    }).join('');
+
+    var storageWarning = Store.isPersistent() ? '' :
+      '<p class="warn">⚠️ इस ब्राउज़र में प्रगति सहेजी नहीं जा सकती। ऐप बंद करने पर आँकड़े मिट जाएँगे।</p>';
+
+    return '<section class="hero">' +
+        '<h2>आपकी प्रगति</h2>' +
+        '<div class="stat-row">' +
+          '<div class="stat"><span class="stat-value">' + learnt + '</span><span class="stat-label">वाक्य याद</span></div>' +
+          '<div class="stat"><span class="stat-value">' + streak + '</span><span class="stat-label">दिन लगातार</span></div>' +
+          '<div class="stat"><span class="stat-value">' + Store.streak.longest + '</span><span class="stat-label">सबसे लंबा</span></div>' +
+        '</div>' +
+        bar(learnt, total) +
+        '<p class="lesson-count">कुल ' + total + ' वाक्यों में से</p>' +
+      '</section>' +
+      storageWarning +
+      '<h3 class="section-heading">पाठ के हिसाब से</h3>' +
+      '<div class="progress-list">' + rows + '</div>' +
+      '<h3 class="section-heading">सेटिंग</h3>' +
+      '<div class="settings-block">' +
+        '<p class="setting-label">अक्षरों का आकार</p>' +
+        '<div class="font-controls">' +
+          '<button class="btn btn-ghost" data-action="font" data-delta="-1">क&minus; छोटा</button>' +
+          '<button class="btn btn-ghost" data-action="font" data-delta="1">क&plus; बड़ा</button>' +
+        '</div>' +
+        '<p class="setting-note">' + esc(voiceStatus()) + '</p>' +
+        '<button class="btn btn-danger" data-action="reset">सारी प्रगति मिटाएँ</button>' +
+      '</div>';
+  }
+
+  function voiceStatus() {
+    if (!Speech.isSupported()) return 'इस ब्राउज़र में आवाज़ सुनने की सुविधा नहीं है।';
+    if (!Speech.hasVoice()) {
+      return 'इस फ़ोन में अंग्रेज़ी की आवाज़ नहीं मिली। फ़ोन की सेटिंग में ' +
+        '“Text-to-speech” से अंग्रेज़ी आवाज़ डाउनलोड करें।';
+    }
+    return 'आवाज़: ' + (Speech.voiceName() || 'ब्राउज़र की डिफ़ॉल्ट अंग्रेज़ी आवाज़');
+  }
+
+  function viewNotFound() {
+    return '<section class="hero">' +
+      '<h2>यह पन्ना नहीं मिला</h2>' +
+      '<a class="btn btn-primary btn-big" href="#/learn">शुरुआत पर जाएँ</a>' +
+    '</section>';
+  }
+
+  /* ------------------------------------------------------------ practice */
+
+  function startSession(poolId) {
+    var questions;
+    var title;
+
+    if (poolId === 'daily') {
+      questions = Quiz.daily(10);
+      title = 'आज का अभ्यास';
+    } else {
+      var lesson = Lessons.get(poolId);
+      if (!lesson) { go('#/practice'); return; }
+      questions = Quiz.forLesson(lesson);
+      title = lesson.titleHi;
+    }
+
+    if (!questions.length) { go('#/practice'); return; }
+
+    session = {
+      title: title,
+      poolId: poolId,
+      questions: questions,
+      index: 0,
+      correct: 0,
+      answered: false
+    };
+    go('#/quiz');
+  }
+
+  function viewQuiz() {
+    if (!session) return viewPractice();
+    if (session.index >= session.questions.length) return viewResults();
+
+    var q = session.questions[session.index];
+    var position = (session.index + 1) + ' / ' + session.questions.length;
+
+    var promptBlock;
+    if (q.kind === 'listen' && !Speech.hasVoice()) {
+      /* Voice disappeared after the session was built — fall back to reading
+         the sentence rather than leaving an unanswerable question. */
+      promptBlock = '<p class="q-text" lang="en">' + esc(q.item.en) + '</p>';
+    } else if (q.kind === 'listen') {
+      promptBlock = '<div class="q-listen">' +
+          '<button class="btn btn-listen btn-big" data-action="speak" data-text="' + esc(q.item.en) + '">' +
+            '<span aria-hidden="true">🔊</span> फिर से सुनें' +
+          '</button>' +
+          '<button class="btn btn-listen" data-action="speak" data-text="' + esc(q.item.en) + '" data-speed="slow">' +
+            '<span aria-hidden="true">🐢</span> धीरे' +
+          '</button>' +
+        '</div>';
+    } else {
+      promptBlock = '<p class="q-text"' + (q.kind === 'reverse' ? ' lang="en"' : '') + '>' +
+        esc(q.prompt.text) + '</p>';
+    }
+
+    var options = q.options.map(function (option, i) {
+      return '<button class="option" data-action="answer" data-index="' + i + '"' +
+        (q.kind === 'meaning' || q.kind === 'listen' ? ' lang="en"' : '') + '>' +
+        esc(option.label) +
+      '</button>';
+    }).join('');
+
+    return '<section class="quiz">' +
+        '<div class="quiz-top">' +
+          '<button class="quiz-quit" data-action="quit" aria-label="अभ्यास बंद करें">✕</button>' +
+          bar(session.index, session.questions.length) +
+          '<span class="quiz-position">' + position + '</span>' +
+        '</div>' +
+        '<p class="q-instruction">' + esc(q.prompt.hi) + '</p>' +
+        promptBlock +
+        '<div class="options" id="options">' + options + '</div>' +
+        '<div id="feedback"></div>' +
+      '</section>';
+  }
+
+  function answer(optionIndex) {
+    if (!session || session.answered) return;
+    var q = session.questions[session.index];
+    var chosen = q.options[optionIndex];
+    if (!chosen) return;
+
+    session.answered = true;
+    if (chosen.correct) session.correct += 1;
+    Store.recordAnswer(q.item.id, chosen.correct);
+
+    var buttons = el('options').querySelectorAll('.option');
+    Array.prototype.forEach.call(buttons, function (button, i) {
+      button.disabled = true;
+      if (q.options[i].correct) button.classList.add('is-correct');
+      else if (i === optionIndex) button.classList.add('is-wrong');
+    });
+
+    el('feedback').innerHTML =
+      '<div class="feedback ' + (chosen.correct ? 'good' : 'bad') + '">' +
+        '<p class="feedback-head">' +
+          (chosen.correct ? '✓ बिल्कुल सही!' : '✗ सही जवाब यह था:') +
+        '</p>' +
+        '<p class="feedback-en" lang="en">' + esc(q.item.en) + '</p>' +
+        '<p class="feedback-say">बोलिए: ' + esc(q.item.say) + '</p>' +
+        '<p class="feedback-hi">मतलब: ' + esc(q.item.hi) + '</p>' +
+        speakButtons(q.item.en) +
+        '<button class="btn btn-primary btn-big" data-action="next">आगे बढ़ें &rarr;</button>' +
+      '</div>';
+
+    el('feedback').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function nextQuestion() {
+    if (!session) return;
+    session.index += 1;
+    session.answered = false;
+    if (session.index >= session.questions.length) Store.touchStreak();
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  function viewResults() {
+    var total = session.questions.length;
+    var score = session.correct;
+    var streak = Store.currentStreak();
+
+    var message;
+    if (score === total) message = 'शानदार! सब सही।';
+    else if (score >= total * 0.6) message = 'बहुत अच्छे! अभ्यास जारी रखिए।';
+    else message = 'कोई बात नहीं। दोबारा कीजिए, याद हो जाएगा।';
+
+    return '<section class="results">' +
+        '<p class="results-emoji" aria-hidden="true">' + (score >= total * 0.6 ? '🎉' : '💪') + '</p>' +
+        '<h2>' + score + ' / ' + total + ' सही</h2>' +
+        '<p class="results-message">' + esc(message) + '</p>' +
+        (streak > 0 ? '<p class="streak-line">🔥 ' + streak + ' दिन से लगातार अभ्यास</p>' : '') +
+        '<button class="btn btn-primary btn-big" data-action="start" data-pool="' + esc(session.poolId) + '">' +
+          'एक बार और' +
+        '</button>' +
+        '<a class="btn btn-ghost btn-big" href="#/learn">पाठों पर वापस जाएँ</a>' +
+      '</section>';
+  }
+
+  /* -------------------------------------------------------------- chrome */
+
+  function applyFontScale() {
+    document.documentElement.style.setProperty('--font-scale', Store.settings.fontScale);
+  }
+
+  function changeFont(delta) {
+    var steps = [0.85, 1, 1.15, 1.3, 1.5];
+    var current = steps.indexOf(Store.settings.fontScale);
+    if (current === -1) current = 1;
+    var next = Math.min(steps.length - 1, Math.max(0, current + delta));
+    Store.updateSettings({ fontScale: steps[next] });
+    applyFontScale();
+    render();
+  }
+
+  function setActiveNav(route) {
+    var tab = route.indexOf('/lesson') === 0 ? '/learn'
+      : route.indexOf('/quiz') === 0 ? '/practice'
+      : route;
+    Array.prototype.forEach.call(document.querySelectorAll('.nav-item'), function (item) {
+      var isActive = item.getAttribute('href') === '#' + tab;
+      item.classList.toggle('is-active', isActive);
+      if (isActive) item.setAttribute('aria-current', 'page');
+      else item.removeAttribute('aria-current');
+    });
+  }
+
+  function currentRoute() {
+    var hash = window.location.hash.replace(/^#/, '');
+    return hash || '/learn';
+  }
+
+  function go(hash) {
+    if (window.location.hash === hash) render();
+    else window.location.hash = hash;
+  }
+
+  function render() {
+    var route = currentRoute();
+    var html;
+
+    if (route.indexOf('/lesson/') === 0) {
+      html = viewLesson(route.slice('/lesson/'.length));
+    } else if (route === '/practice') {
+      html = viewPractice();
+    } else if (route === '/quiz') {
+      html = viewQuiz();
+    } else if (route === '/progress') {
+      html = viewProgress();
+    } else if (route === '/learn') {
+      html = viewLearn();
+    } else {
+      html = viewNotFound();
+    }
+
+    root.innerHTML = html;
+    setActiveNav(route);
+
+    /* The listening question should play as soon as it appears, but browsers
+       only allow speech after a user gesture — which starting the session
+       counts as, so this works from the second question onward. */
+    if (route === '/quiz' && session && !session.answered) {
+      var q = session.questions[session.index];
+      if (q && q.kind === 'listen') Speech.say(q.item.en);
+    }
+  }
+
+  /* ------------------------------------------------------------- actions */
+
+  function onClick(event) {
+    var node = event.target;
+    if (!node || typeof node.closest !== 'function') return;
+    var target = node.closest('[data-action]');
+    if (!target) return;
+    var action = target.getAttribute('data-action');
+
+    if (action === 'speak') {
+      Speech.say(target.getAttribute('data-text'), target.getAttribute('data-speed'));
+      var itemId = target.getAttribute('data-item');
+      if (itemId) Store.recordView(itemId);
+      return;
+    }
+    if (action === 'start') {
+      Speech.stop();
+      startSession(target.getAttribute('data-pool'));
+      return;
+    }
+    if (action === 'answer') {
+      answer(parseInt(target.getAttribute('data-index'), 10));
+      return;
+    }
+    if (action === 'next') {
+      Speech.stop();
+      nextQuestion();
+      return;
+    }
+    if (action === 'quit') {
+      Speech.stop();
+      session = null;
+      go('#/practice');
+      return;
+    }
+    if (action === 'font') {
+      changeFont(parseInt(target.getAttribute('data-delta'), 10));
+      return;
+    }
+    if (action === 'reset') {
+      if (window.confirm('क्या आप वाकई सारी प्रगति मिटाना चाहते हैं? यह वापस नहीं आएगी।')) {
+        Store.reset();
+        applyFontScale();
+        render();
+      }
+    }
+  }
+
+  return {
+    start: function () {
+      root = el('view');
+      applyFontScale();
+      document.addEventListener('click', onClick);
+      /* Listen buttons are only drawn once we know a voice exists. If the
+         voice list arrives late, redraw — but never mid-question, which would
+         wipe the answer feedback the learner is reading. */
+      Speech.onVoiceReady(function () {
+        if (currentRoute() !== '/quiz') render();
+      });
+      window.addEventListener('hashchange', function () {
+        Speech.stop();
+        render();
+        window.scrollTo(0, 0);
+      });
+      render();
+    }
+  };
+})();
+
+document.addEventListener('DOMContentLoaded', function () {
+  App.start();
+});
+</script>

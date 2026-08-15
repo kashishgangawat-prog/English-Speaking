@@ -42,6 +42,25 @@ It also works offline once loaded, and can be deployed as-is to any static
 host — GitHub Pages included: enable Pages on this repository and point it at
 the branch root.
 
+## Single-file build
+
+```sh
+node build.js              # dist/easy-english.html  (~64 KB, complete document)
+node build.js --fragment   # dist/easy-english.fragment.html (no document skeleton)
+```
+
+The bundler inlines the stylesheet and all five scripts, then fails loudly if
+anything still points at a path rather than an inline `data:` URI. The result
+is one file with no external references, which matters for this audience: it
+can be sent over WhatsApp, saved to a phone, and opened from the downloads
+folder years later with no network and no app store involved.
+
+Run the test suite against the bundle, not just the sources:
+
+```sh
+TARGET=dist/easy-english.html node tests/smoke.js
+```
+
 ## Storage
 
 Progress lives in `localStorage` under the key `angrezi-progress-v1`. There is
@@ -65,6 +84,7 @@ tap-target sizes, and layout at 320px.
 
 ```
 index.html            app shell, bottom navigation, script tags
+build.js              inlines everything into a single distributable file
 assets/css/styles.css all styling
 assets/js/data.js     lesson content (the file to edit to add phrases)
 assets/js/storage.js  progress and settings in localStorage
