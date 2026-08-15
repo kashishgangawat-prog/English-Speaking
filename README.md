@@ -42,6 +42,28 @@ It also works offline once loaded, and can be deployed as-is to any static
 host — GitHub Pages included: enable Pages on this repository and point it at
 the branch root.
 
+## Installing it on a phone
+
+The app is installable: opened over HTTPS and added to the home screen, it
+gets its own icon, launches without browser chrome, and works offline
+afterwards via `sw.js`.
+
+- **iPhone / iPad** — open the URL in Safari (it must be Safari; Chrome on iOS
+  cannot install), then Share → **Add to Home Screen**.
+- **Android** — open in Chrome, then menu → **Install app** / **Add to Home
+  screen**.
+
+iOS ignores the manifest's `name` and `icons`, so the `apple-touch-icon` and
+`apple-mobile-web-app-*` tags in `index.html` are not redundant with
+`manifest.webmanifest` — without them iOS falls back to a screenshot
+thumbnail and the full page title.
+
+### Deploying to GitHub Pages
+
+Settings → Pages → Source: *Deploy from a branch*, branch `<this branch>`,
+folder `/ (root)`. Everything is served relative, so a project subpath like
+`/English-Speaking/` works without changes.
+
 ## Single-file build
 
 ```sh
@@ -51,9 +73,15 @@ node build.js --fragment   # dist/easy-english.fragment.html (no document skelet
 
 The bundler inlines the stylesheet and all five scripts, then fails loudly if
 anything still points at a path rather than an inline `data:` URI. The result
-is one file with no external references, which matters for this audience: it
-can be sent over WhatsApp, saved to a phone, and opened from the downloads
-folder years later with no network and no app store involved.
+is one file with no external references: it can be sent over WhatsApp, saved
+to a phone, and opened from the downloads folder years later with no network
+and no app store involved.
+
+**This works on Android and desktop, but not on iOS.** iPhones have no way to
+open a local HTML file properly — tapping it in the Files app gives a Quick
+Look preview that restricts JavaScript, and `localStorage` is blocked on
+`file://`, so the app cannot run or save progress. Use the hosted install
+above for iPhone users.
 
 Run the test suite against the bundle, not just the sources:
 
@@ -73,18 +101,29 @@ screen.
 
 ```sh
 npm install --no-save playwright
-node tests/smoke.js
+node tests/smoke.js                            # the app, from source
+TARGET=dist/easy-english.html node tests/smoke.js   # the same suite, bundled
+node tests/pwa.js                              # install and offline behaviour
 ```
 
-The smoke test drives the real app in a headless browser and covers both the
+`smoke.js` drives the real app in a headless browser and covers both the
 voice-available and no-voice-installed paths, plus persistence, font scaling,
 tap-target sizes, and layout at 320px.
+
+`pwa.js` serves the folder from a subpath on localhost and checks the things
+`file://` cannot reach: the manifest, every icon resolving, the iOS install
+tags, service-worker registration and scope, and that the app still loads and
+opens lessons with the network switched off.
 
 ## Project layout
 
 ```
-index.html            app shell, bottom navigation, script tags
+index.html            app shell, bottom navigation, install tags
+manifest.webmanifest  home-screen install metadata
+sw.js                 offline cache for the hosted build
 build.js              inlines everything into a single distributable file
+tools/make-icons.js   regenerates the home-screen icons
+assets/icons/         generated PNG icons (checked in; rerun the tool to change)
 assets/css/styles.css all styling
 assets/js/data.js     lesson content (the file to edit to add phrases)
 assets/js/storage.js  progress and settings in localStorage
@@ -92,6 +131,7 @@ assets/js/speech.js   text-to-speech wrapper and voice selection
 assets/js/quiz.js     question generation and review ordering
 assets/js/app.js      views and hash routing
 tests/smoke.js        end-to-end browser test
+tests/pwa.js          install and offline test
 ```
 
 ## Adding content

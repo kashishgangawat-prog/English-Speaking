@@ -29,6 +29,12 @@ function safeForInlineScript(code) {
 
 let html = read('index.html');
 
+/* The manifest and touch icon are separate files by definition, so they have
+   no meaning in a single-file bundle. The apple-* meta tags stay: they carry
+   no external reference and still improve the installed appearance when the
+   bundle is served from a folder. */
+html = html.replace(/[ \t]*<link rel="(?:manifest|apple-touch-icon)"[^>]*>\n?/g, '');
+
 html = html.replace(
   /[ \t]*<link rel="stylesheet" href="([^"]+)">/g,
   (_, href) => '<style>\n' + read(href).trim() + '\n</style>'
@@ -38,6 +44,17 @@ html = html.replace(
   /[ \t]*<script src="([^"]+)"><\/script>\n?/g,
   (_, src) => '<script>\n' + safeForInlineScript(read(src).trim()) + '\n</script>\n'
 );
+
+/* Tells app.js not to reach for a service worker that was never shipped.
+   Runs after inlining, when a bare <script> tag first exists. Matching on the
+   assignment rather than the bare identifier matters — app.js reads the flag,
+   so the identifier is already in the bundle either way. */
+const MARK = 'window.__BUNDLED__ = true;';
+html = html.replace('<script>', '<script>\n' + MARK + '\n');
+if (!html.includes(MARK)) {
+  console.error('ERROR: could not mark the bundle; it would request a missing service worker');
+  process.exit(1);
+}
 
 if (fragment) {
   const title = (html.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || 'Easy English';

@@ -6,6 +6,17 @@
   <meta name="description" content="हिंदी बोलने वालों के लिए आसान अंग्रेज़ी — रोज़ के काम की बातचीत, बड़े अक्षरों में, आवाज़ के साथ।">
   <meta name="theme-color" content="#B4530A">
   <title>आसान अंग्रेज़ी — Easy English</title>
+
+  <!-- Home-screen install. iOS ignores the manifest's icons and name, so the
+       apple-* tags below are not duplicates: without them "Add to Home Screen"
+       falls back to a screenshot thumbnail and the page title. -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="अंग्रेज़ी">
+  <!-- Lets the orange header run under the status bar, which our safe-area
+       padding already accounts for, and turns the status bar text white. -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
 <style>
 /*
  * Design notes — the audience is elderly Hindi speakers on cheap Android
@@ -55,8 +66,10 @@ body {
   color: var(--ink);
   font-family: var(--font-hi);
   line-height: 1.65;
-  /* room for the fixed header and bottom nav */
-  padding-top: 4.2rem;
+  /* Room for the fixed header and bottom nav. The header grows by the status
+     bar height when installed to an iPhone home screen, so the safe-area
+     inset has to be counted here too or the first card slides underneath. */
+  padding-top: calc(4.2rem + env(safe-area-inset-top, 0px));
   padding-bottom: 5.6rem;
 }
 
@@ -546,6 +559,8 @@ a { color: var(--brand-dark); }
   </noscript>
 
 <script>
+window.__BUNDLED__ = true;
+
 /*
  * Lesson content.
  *
@@ -1667,9 +1682,26 @@ var App = (function () {
         window.scrollTo(0, 0);
       });
       render();
+      registerServiceWorker();
     }
   };
 })();
+
+/*
+ * Offline support for the hosted build. Skipped for the single-file bundle
+ * (which has no separate files to cache) and on file://, where service
+ * workers are unavailable and registering only logs an error.
+ */
+function registerServiceWorker() {
+  if (window.__BUNDLED__) return;
+  if (!('serviceWorker' in navigator)) return;
+  /* isSecureContext is exactly the condition the API requires: true for
+     https and for localhost/127.0.0.1, false for file:// . */
+  if (!window.isSecureContext) return;
+  navigator.serviceWorker.register('sw.js').catch(function () {
+    /* Offline support is a bonus; the app works fine without it. */
+  });
+}
 
 document.addEventListener('DOMContentLoaded', function () {
   App.start();

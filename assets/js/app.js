@@ -472,9 +472,26 @@ var App = (function () {
         window.scrollTo(0, 0);
       });
       render();
+      registerServiceWorker();
     }
   };
 })();
+
+/*
+ * Offline support for the hosted build. Skipped for the single-file bundle
+ * (which has no separate files to cache) and on file://, where service
+ * workers are unavailable and registering only logs an error.
+ */
+function registerServiceWorker() {
+  if (window.__BUNDLED__) return;
+  if (!('serviceWorker' in navigator)) return;
+  /* isSecureContext is exactly the condition the API requires: true for
+     https and for localhost/127.0.0.1, false for file:// . */
+  if (!window.isSecureContext) return;
+  navigator.serviceWorker.register('sw.js').catch(function () {
+    /* Offline support is a bonus; the app works fine without it. */
+  });
+}
 
 document.addEventListener('DOMContentLoaded', function () {
   App.start();

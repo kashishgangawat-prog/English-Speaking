@@ -46,8 +46,10 @@ body {
   color: var(--ink);
   font-family: var(--font-hi);
   line-height: 1.65;
-  /* room for the fixed header and bottom nav */
-  padding-top: 4.2rem;
+  /* Room for the fixed header and bottom nav. The header grows by the status
+     bar height when installed to an iPhone home screen, so the safe-area
+     inset has to be counted here too or the first card slides underneath. */
+  padding-top: calc(4.2rem + env(safe-area-inset-top, 0px));
   padding-bottom: 5.6rem;
 }
 
